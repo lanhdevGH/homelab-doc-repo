@@ -1,0 +1,10 @@
+name: my-api
+type: dotnet-web
+subdomain: api
+domain: lanhdev.io.vn
+access: owner
+port: 8080
+needs_db: true
+needs_redis: true
+memory: 512M
+cpus: "1.0"

@@ -1,0 +1,29 @@
+services:
+  ${APP_NAME}:
+    image: ${APP_NAME}:latest
+    container_name: ${APP_NAME}
+    restart: unless-stopped
+    env_file:
+      - /srv/secrets/apps/${APP_NAME}.env
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ASPNETCORE_URLS: http://0.0.0.0:${APP_PORT}
+    networks:
+      - proxy-net
+      - data-net
+    deploy:
+      resources:
+        limits:
+          memory: ${APP_MEMORY}
+          cpus: '${APP_CPUS}'
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+networks:
+  proxy-net:
+    external: true
+  data-net:
+    external: true

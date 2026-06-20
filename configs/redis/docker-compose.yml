@@ -1,0 +1,29 @@
+services:
+  redis-shared:
+    image: redis:7-alpine
+    container_name: redis-shared
+    restart: unless-stopped
+    command: redis-server /usr/local/etc/redis/redis.conf
+    volumes:
+      - ./data:/data
+      - ./redis.conf:/usr/local/etc/redis/redis.conf:ro
+      - ./users.acl:/usr/local/etc/redis/users.acl
+    networks:
+      - data-net
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli --user admin -a $$REDIS_PASSWORD --no-auth-warning PING | grep -q PONG"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD}
+    deploy:
+      resources:
+        limits:
+          memory: 768M
+          cpus: '1.0'
+
+networks:
+  data-net:
+    external: true

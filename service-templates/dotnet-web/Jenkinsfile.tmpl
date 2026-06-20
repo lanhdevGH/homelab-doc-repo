@@ -1,0 +1,17 @@
+pipeline {
+  agent any
+  environment {
+    APP_NAME = '${APP_NAME}'
+    IMAGE    = "${APP_NAME}:latest"
+  }
+  stages {
+    stage('Checkout') { steps { checkout scm } }
+    stage('Build')    { steps { sh 'docker build -t $IMAGE .' } }
+    stage('Deploy') {
+      steps {
+        // TODO Phase 5: bridge DinD image -> host (registry hoặc save|load)
+        echo 'TODO Phase 5: bridge DinD image -> host'
+      }
+    }
+  }
+}

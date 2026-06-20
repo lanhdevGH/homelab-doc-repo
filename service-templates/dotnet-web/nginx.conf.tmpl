@@ -1,0 +1,24 @@
+server {
+    listen 80;
+    server_name ${SUBDOMAIN}.${DOMAIN};
+
+    client_max_body_size 50M;
+    include /etc/nginx/snippets/security-headers.conf;
+
+    # Docker embedded DNS - lazy resolve để vhost load được khi container chưa chạy (gotcha 20)
+    resolver 127.0.0.11 valid=10s ipv6=off;
+
+    location = /__health {
+        access_log off;
+        return 200 "ok";
+        add_header Content-Type text/plain;
+    }
+
+    location / {
+        # Đưa upstream vào biến -> nginx hoãn resolve tới lúc có request,
+        # KHÔNG fail nginx -t khi container '${APP_NAME}' chưa tồn tại.
+        set $upstream_${APP_NAME} ${APP_NAME}:${APP_PORT};
+        proxy_pass http://$upstream_${APP_NAME};
+        include /etc/nginx/snippets/proxy-headers.conf;
+    }
+}
