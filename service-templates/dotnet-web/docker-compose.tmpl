@@ -1,6 +1,6 @@
 services:
   ${APP_NAME}:
-    image: ${APP_NAME}:latest
+    image: registry:5000/${APP_NAME}:latest
     container_name: ${APP_NAME}
     restart: unless-stopped
     env_file:
@@ -8,6 +8,9 @@ services:
     environment:
       ASPNETCORE_ENVIRONMENT: Production
       ASPNETCORE_URLS: http://0.0.0.0:${APP_PORT}
+      Logging__LogFilePath: /app/logs
+    volumes:
+      - /srv/logs/${APP_NAME}:/app/logs
     networks:
       - proxy-net
       - data-net
